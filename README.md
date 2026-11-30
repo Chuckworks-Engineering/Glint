@@ -110,7 +110,7 @@ The diagram source is [assets/architecture-diagram.html](assets/architecture-dia
 2. GitLab fires a `Merge Request Hook` webhook to this service
 3. The service validates the request token and responds `202 Accepted` immediately
 4. Asynchronously, it fetches the MR details and diffs from the GitLab API
-5. The diffs are sent to Claude, which returns a structured summary
+5. The diffs are sent to the configured AI model (Claude by default), which returns a structured summary
 6. The summary is posted as a comment on the MR via the GitLab Notes API
 
 **Release notes generation**
@@ -119,7 +119,7 @@ The diagram source is [assets/architecture-diagram.html](assets/architecture-dia
 2. GitLab fires a `Release Hook` webhook to this service
 3. The service validates the request token and responds `202 Accepted` immediately
 4. Asynchronously, it fetches the commits between the new release tag and the previous tag from the GitLab API
-5. The commits are sent to Claude, which returns structured release notes
+5. The commits are sent to the configured AI model, which returns structured release notes
 6. The release description is updated with the generated notes via the GitLab Releases API
 
 ## Prerequisites
@@ -138,6 +138,7 @@ glint/
 │   │   ├── index.ts           # Entry point
 │   │   ├── app.ts             # Express app setup
 │   │   ├── config.ts          # Environment variable loading
+│   │   ├── logger.ts          # pino JSON logger
 │   │   ├── routes/
 │   │   │   ├── webhook.ts     # POST /webhook — handles Merge Request and Release webhook events
 │   │   │   └── health.ts      # GET /health — health check
@@ -147,21 +148,28 @@ glint/
 │   │   │   ├── prompts.ts     # Prompts shared by every provider
 │   │   │   ├── claude.ts      # Anthropic API client
 │   │   │   └── openaiCompatible.ts  # OpenAI-compatible client (OpenAI, Ollama, …)
-│   │   └── middleware/
-│   │       └── validateSecret.ts  # Webhook auth: legacy secret token or HMAC-SHA256 signing token
+│   │   ├── middleware/
+│   │   │   └── validateSecret.ts  # Webhook auth: legacy secret token or HMAC-SHA256 signing token
+│   │   ├── utils/
+│   │   │   └── errors.ts      # One-line error descriptions for logs (no headers or tokens)
+│   │   └── __tests__/         # Vitest unit tests
 │   ├── Dockerfile
 │   ├── .env.example
 │   └── package.json
 ├── e2e-test/                  # End-to-end test runner
 │   ├── src/
+│   │   ├── index.ts           # Test runner: starts the mock and the receiver, sends a webhook
 │   │   ├── mockGitlab.ts      # Mock GitLab API server (port 4000)
-│   │   ├── fixtures/
-│   │   │   ├── mrWebhook.json # Sample webhook payload
-│   │   │   ├── mrDetails.json # Sample MR details response
-│   │   │   └── mrDiff.json    # Sample MR diff response
+│   │   └── fixtures/
+│   │       ├── mrWebhook.json # Sample webhook payload
+│   │       ├── mrDetails.json # Sample MR details response
+│   │       └── mrDiff.json    # Sample MR diff response
 │   └── package.json
-├── .gitlab-ci.yml             # CI/CD pipeline
+├── .github/                   # GitHub Actions workflows, issue forms, Dependabot
+├── assets/                    # Architecture diagram and screenshots
+├── .gitlab-ci.yml             # Self-hosted GitLab CI/CD pipeline
 ├── docker-compose.yml
+└── CHANGELOG.md, CONTRIBUTING.md, ROADMAP.md, SECURITY.md
 ```
 
 ## Setup
@@ -278,7 +286,7 @@ npm run typecheck     # type-check source and tests (the build skips tests)
 
 ## Running the end-to-end test
 
-The e2e test starts a mock GitLab API server, spawns the webhook receiver against it, fires a test webhook, and waits for Claude to post an AI-generated note. It uses the **real Anthropic API** and reads credentials from `webhook-receiver/.env`.
+The e2e test starts a mock GitLab API server, spawns the webhook receiver against it, fires a test webhook, and waits for the AI model to post a note. It makes a **real call to the configured AI provider** (the Anthropic API by default) and reads its settings from `webhook-receiver/.env`.
 
 ```bash
 cd e2e-test
@@ -291,7 +299,7 @@ npm test
 2. The webhook receiver starts on port 3001 (pointed at the mock)
 3. A test `Merge Request Hook` payload is sent to the receiver
 4. The receiver fetches the fixture MR details and diffs from the mock server
-5. Claude generates a summary (real API call — takes a few seconds)
+5. The AI model generates a summary (a real call — takes a few seconds)
 6. The summary is posted back to the mock server as a note
 7. The test prints the captured note body and exits with code `0`
 
@@ -401,7 +409,7 @@ Glint ships pipelines for both GitHub and self-hosted GitLab. They follow the sa
 | ------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `.github/workflows/ci.yml`      | Pull requests, manual runs              | Typecheck and compile, Vitest suite with coverage, e2e harness typecheck, Docker build (no push)                    |
 | `.github/workflows/release.yml` | Push to `dev`                           | Runs CI, then pushes `ghcr.io/smith8ca/glint:dev` (`linux/amd64` + `linux/arm64`)                                    |
-| `.github/workflows/release.yml` | Push to `main`                          | Runs CI, bumps the patch version, pushes `:vX.Y.Z` and `:latest`, and creates a GitHub Release with generated notes |
+| `.github/workflows/release.yml` | Push to `main`                          | Runs CI, picks the next version (see [Versioning](#versioning)), pushes `:vX.Y.Z` and `:latest`, and creates a GitHub Release |
 
 No secrets are needed: the workflows use the built-in `GITHUB_TOKEN` to push to GitHub Container Registry and create releases. Enable **secret scanning** and **push protection** in the repository's security settings.
 
@@ -416,7 +424,7 @@ No secrets are needed: the workflows use the built-in `GITHUB_TOKEN` to push to 
 | `test`             | `sonar-scan`       | MR events, `main`, `dev` | SonarQube analysis using the `unit-test` LCOV report (non-blocking)                                                      |
 | `secret-detection` | `secret_detection` | Every push               | GitLab Secret Detection template                                                                                         |
 | `build`            | `typecheck`        | Every push               | Compiles TypeScript — fails fast on type errors                                                                          |
-| `publish`          | `release`          | Push to `main`           | Bumps the patch version and creates a `vX.Y.Z` tag via the GitLab API                                                    |
+| `publish`          | `release`          | Push to `main`           | Picks the next version (see [Versioning](#versioning)) and creates a `vX.Y.Z` tag via the GitLab API                      |
 | `publish`          | `publish:dev`      | Push to `dev`            | Pushes `glint:dev`; reports the `dev` GitLab Environment (`DEVL_URL`)                                                    |
 | `publish`          | `publish:tag`      | Git tag `vX.Y.Z`         | Pushes `glint:vX.Y.Z`/`glint:latest`, creates a GitLab Release, reports the `production` GitLab Environment (`PROD_URL`) |
 
@@ -446,7 +454,9 @@ sudo bash -c '
 
 ## Versioning
 
-Releases are automatic and patch-level: every push to `main` reads the latest `vX.Y.Z` tag, increments the patch number, publishes the versioned image (`:vX.Y.Z`) and updates `:latest`. On GitHub, a push whose commit already carries a `vX.Y.Z` tag is skipped, so it doesn't cut a duplicate release.
+Glint follows [Semantic Versioning](https://semver.org/). Releases are automatic: every push to `main` cuts one, publishes the versioned image (`:vX.Y.Z`) and updates `:latest`.
+
+The version comes from the newest versioned heading in [CHANGELOG.md](CHANGELOG.md), such as `## [1.1.0]`, when it is higher than the latest `vX.Y.Z` tag. That is how a minor or major release is made. Otherwise the patch number of the latest tag is incremented. A push whose commit already carries a `vX.Y.Z` tag is skipped, so it doesn't cut a duplicate release.
 
 - **GitHub:** the release workflow creates the tag and a GitHub Release with auto-generated notes in the same run.
 - **GitLab:** the `release` job creates the tag via the GitLab API, which triggers `publish:tag` to build the image and create a GitLab Release. If Glint itself is pointed at the project, its Release Hook then replaces the placeholder description with AI-generated release notes.
@@ -457,7 +467,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). Please don't open a p
 
 - **Webhook authentication** — every request must carry a valid `X-Gitlab-Token` or HMAC signature (`WEBHOOK_SIGNING_TOKEN`, recommended). Both are verified in constant time, and signed requests older than five minutes are rejected.
 - **Token scope** — `GITLAB_TOKEN` can post notes and edit releases on every project it can access. Use a dedicated bot account or a project/group access token limited to the projects you want reviewed.
-- **Prompt injection** — MR titles, descriptions, diffs and commit messages are sent to Claude verbatim. Anyone who can open an MR can influence the generated summary or release notes. Glint gives Claude no tools and only posts text, so the impact is limited to misleading content, but treat AI output as untrusted and review it before relying on it.
+- **Prompt injection** — MR titles, descriptions, diffs and commit messages are sent to the AI model verbatim. Anyone who can open an MR can influence the generated summary or release notes. Glint gives the model no tools and only posts text, so the impact is limited to misleading content, but treat AI output as untrusted and review it before relying on it.
 - **Data sent to the AI provider** — MR and release content (including code diffs) is sent to the configured provider: the Anthropic API by default, or the server at `OPENAI_BASE_URL`. Don't use a hosted provider on projects whose code must not be shared with a third party; a local model (see [AI providers](#ai-providers)) keeps it on your network. If `OPENAI_BASE_URL` uses plain `http://`, keep it to localhost or a trusted network, since the diff and any API key travel unencrypted.
 - **TLS** — keep `GITLAB_REJECT_UNAUTHORIZED` at its default (`true`). For a private CA, trust it with `GITLAB_CA_FILE` (see [GitLab with a private or self-signed CA](#gitlab-with-a-private-or-self-signed-ca)) instead of disabling verification.
 

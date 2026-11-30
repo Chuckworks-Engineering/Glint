@@ -12,7 +12,7 @@ By taking part in this project you agree to follow its [code of conduct](CODE_OF
 
 - **Node.js 22+** (check with `node --version`)
 - A **GitLab personal access token** with `api` scope (for the webhook receiver to post MR comments)
-- An **Anthropic API key** (for Claude-powered review summaries)
+- An **AI provider**: an Anthropic API key, or an OpenAI-compatible server such as a local Ollama (see [AI providers](README.md#ai-providers))
 - **[gitleaks](https://github.com/gitleaks/gitleaks#installing)** (for the pre-commit secret scan; on Windows: `winget install Gitleaks.Gitleaks`)
 
 ### Clone and install
@@ -67,7 +67,8 @@ All active development happens on the `dev` branch. The `main` branch is reserve
 | ------------------------------------------------------------ | --------------------------------------------------- |
 | Webhook authentication (secret token or HMAC-SHA256)         | `webhook-receiver/src/middleware/validateSecret.ts` |
 | Webhook event routing                                        | `webhook-receiver/src/routes/webhook.ts`            |
-| AI review behaviour (prompts, Claude config)                 | `webhook-receiver/src/services/claude.ts`           |
+| Prompts shared by every AI provider                          | `webhook-receiver/src/services/prompts.ts`          |
+| AI provider selection and clients                            | `webhook-receiver/src/services/ai.ts`, `claude.ts`, `openaiCompatible.ts` |
 | GitLab API interactions (comments, MR data, release updates) | `webhook-receiver/src/services/gitlab.ts`           |
 | Environment variable loading and validation                  | `webhook-receiver/src/config.ts`                    |
 | End-to-end tests and mock GitLab server                      | `e2e-test/`                                         |
@@ -78,14 +79,14 @@ If you are adding a new integration point or utility, prefer extending an existi
 
 ## Running the e2e test
 
-The e2e test suite runs the full webhook flow against a real Claude API call and a local mock GitLab server. It reads credentials from `webhook-receiver/.env`, so make sure that file is configured first.
+The e2e test suite runs the full webhook flow against a real AI model call and a local mock GitLab server. It reads credentials from `webhook-receiver/.env`, so make sure that file is configured first.
 
 ```bash
 cd e2e-test
 npm test
 ```
 
-Be aware that each test run will consume Anthropic API credits.
+Each run against a hosted provider such as Anthropic costs a few cents of API credit. To test for free, point it at a local model: `AI_PROVIDER=openai-compatible OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_MODEL=llama3.2 npm test`.
 
 ---
 
@@ -93,7 +94,7 @@ Be aware that each test run will consume Anthropic API credits.
 
 1. Push your branch and open a pull request **targeting `dev`** (not `main`).
 2. Give it a descriptive title that summarises what changes and why — for example:
-   - "feat: include changed file list in Claude prompt"
+   - "feat: include changed file list in the review prompt"
    - "fix: handle empty MR diff gracefully"
 3. In the description, explain the motivation, what you changed, and any relevant trade-offs.
 4. If your pull request relates to an open issue, link it with a closing keyword (e.g. `Closes #12`).

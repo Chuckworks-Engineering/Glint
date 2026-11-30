@@ -137,7 +137,9 @@ sonar-scan:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
 
 release:
-  # Computes the next patch version from the latest semver tag and creates it
+  # Computes the next version and creates the tag. The version is the newest
+  # versioned CHANGELOG heading if it is above the latest tag, otherwise the
+  # next patch. The tag is created
   # via the GitLab API, which triggers a tag pipeline to build and publish the
   # versioned image. Requires RELEASE_TOKEN (project access token,
   # write_repository + api scopes) set as a CI/CD variable.
@@ -160,7 +162,14 @@ release:
     - MAJOR=$(echo ${LATEST#v} | cut -d. -f1)
     - MINOR=$(echo ${LATEST#v} | cut -d. -f2)
     - PATCH=$(echo ${LATEST#v} | cut -d. -f3)
-    - NEW_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+    - |
+      WANTED=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)
+      HIGHEST=$(printf '%s\n%s\n' "${LATEST#v}" "${WANTED:-0.0.0}" | sort -V | tail -1)
+      if [ -n "$WANTED" ] && [ "$WANTED" = "$HIGHEST" ] && [ "v$WANTED" != "$LATEST" ]; then
+        NEW_TAG="v$WANTED"
+      else
+        NEW_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+      fi
     - echo "Cutting release $NEW_TAG"
     - |
       curl --fail-with-body -sk -X POST \

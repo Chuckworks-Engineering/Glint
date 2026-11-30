@@ -1,7 +1,9 @@
 ---
 name: Release
 
-# main → next patch tag vX.Y.Z, images :vX.Y.Z and :latest, GitHub Release
+# main → tag vX.Y.Z, images :vX.Y.Z and :latest, GitHub Release. The version is
+#        the newest CHANGELOG heading if it is above the latest tag, else the
+#        next patch
 #        (skipped when the pushed commit already carries a vX.Y.Z tag)
 # dev  → image :dev
 # Images are published to GitHub Container Registry (ghcr.io/<owner>/<repo>).
@@ -63,8 +65,17 @@ jobs:
           if [ "$GITHUB_REF_NAME" = "main" ]; then
             LATEST=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sort -V | tail -1)
             LATEST=${LATEST:-v0.0.0}
-            IFS=. read -r MAJOR MINOR PATCH <<< "${LATEST#v}"
-            VERSION="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+            # The newest versioned CHANGELOG heading sets the version when it is
+            # above the latest tag (a minor or major release); otherwise bump
+            # the patch number.
+            WANTED=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)
+            HIGHEST=$(printf '%s\n%s\n' "${LATEST#v}" "${WANTED:-0.0.0}" | sort -V | tail -1)
+            if [ -n "$WANTED" ] && [ "$WANTED" = "$HIGHEST" ] && [ "v$WANTED" != "$LATEST" ]; then
+              VERSION="v$WANTED"
+            else
+              IFS=. read -r MAJOR MINOR PATCH <<< "${LATEST#v}"
+              VERSION="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+            fi
             echo "version=$VERSION" >> "$GITHUB_OUTPUT"
             echo "tags=$IMAGE:$VERSION,$IMAGE:latest" >> "$GITHUB_OUTPUT"
             echo "Cutting release $VERSION (previous: $LATEST)"
