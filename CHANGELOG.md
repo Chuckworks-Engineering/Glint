@@ -11,6 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.0] - 2026-11-30
+
+The first stable release. Nothing breaks: configuration, webhook behaviour, the image name and the `:latest` tag all work as in 0.1.23, so upgrading is a normal image pull. From this release on, version numbers follow [Semantic Versioning](https://semver.org/): a change that needs you to edit your configuration or GitLab setup gets a new major version.
+
+### Changed
+
+- Releases can now be minor or major as well as patch. The GitHub release workflow and the GitLab CI `release` job take the version from the newest versioned heading in this CHANGELOG when it is higher than the latest tag, and otherwise bump the patch number as before
+- `@anthropic-ai/sdk` upgraded from 1.8 to 1.14. No configuration change is needed
+- Vitest upgraded to 5.1.2 (development only)
+- README, CONTRIBUTING, SECURITY and ROADMAP updated: they describe both AI providers where they still assumed Claude, the project structure is current, and versioning is explained
+
+---
+
 ## [0.1.23] - 2026-11-15
 
 ### Added
@@ -297,7 +310,8 @@ Released as a series of automated patch versions (v0.1.2 through v0.1.6) via the
 
 ---
 
-[Unreleased]: https://github.com/smith8ca/Glint/compare/v0.1.23...HEAD
+[Unreleased]: https://github.com/smith8ca/Glint/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/smith8ca/Glint/compare/v0.1.23...v1.0.0
 [0.1.23]: https://github.com/smith8ca/Glint/compare/v0.1.22...v0.1.23
 [0.1.22]: https://github.com/smith8ca/Glint/compare/v0.1.21...v0.1.22
 [0.1.21]: https://github.com/smith8ca/Glint/compare/v0.1.20...v0.1.21

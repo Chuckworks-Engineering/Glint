@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Glint is released as a single line of patch versions. Only the latest release gets security fixes. Fixes ship in a new patch release, and the `:latest` image on GHCR always points to it.
+Glint follows Semantic Versioning, in a single release line. Only the latest release gets security fixes. Fixes ship in a new release, normally a patch, and the `:latest` image on GHCR always points to it.
 
 | Version | Supported |
 |---|---|
@@ -25,16 +25,16 @@ You should get an acknowledgement within 7 days. Once the report is confirmed, a
 
 In scope:
 
-- the webhook receiver in `webhook-receiver/` (authentication, payload validation, handling of GitLab and Anthropic credentials);
+- the webhook receiver in `webhook-receiver/` (authentication, payload validation, handling of GitLab and AI provider credentials);
 - the published container image `ghcr.io/smith8ca/glint`;
 - the CI and release workflows in this repository.
 
 Out of scope:
 
-- vulnerabilities in GitLab, the Anthropic API or third-party dependencies themselves (report them upstream; do tell us if Glint needs to update or work around one);
+- vulnerabilities in GitLab, the AI provider's API or third-party dependencies themselves (report them upstream; do tell us if Glint needs to update or work around one);
 - AI output that is wrong or misleading because of content in an MR or commit (prompt injection). This is a known limitation, described under [Security considerations](README.md#security-considerations) in the README. Report it only if it lets an attacker do more than influence the generated text;
 - problems that need an already compromised host, `.env` file or GitLab token.
 
 ## Hardening guidance
 
-For how to deploy Glint safely (webhook authentication, token scope, TLS and what data is sent to Anthropic), see [Security considerations](README.md#security-considerations) in the README and the [Security](https://github.com/smith8ca/Glint/wiki/Security) page in the wiki.
+For how to deploy Glint safely (webhook authentication, token scope, TLS and what data is sent to the AI provider), see [Security considerations](README.md#security-considerations) in the README and the [Security](https://github.com/smith8ca/Glint/wiki/Security) page in the wiki.
