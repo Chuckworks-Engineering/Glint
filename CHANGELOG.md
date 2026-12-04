@@ -5,9 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-0.1.14 is the first release published on GitHub. Earlier versions were developed in a private repository, so their tags and commit history are not part of [this repository](https://github.com/smith8ca/Glint).
+0.1.14 is the first release published on GitHub. Earlier versions were developed in a private repository, so their tags and commit history are not part of [this repository](https://github.com/Chuckworks-Engineering/Glint).
 
 ## [Unreleased]
+
+---
+
+## [1.0.1] - 2026-12-04
+
+### Changed
+
+- The repository moved to the [Chuckworks Engineering](https://github.com/Chuckworks-Engineering) organisation: it is now `github.com/Chuckworks-Engineering/Glint`. GitHub redirects the old URLs.
+- New images are published as `ghcr.io/chuckworks-engineering/glint`. Images up to v1.0.0 stay at `ghcr.io/smith8ca/glint`, which gets no further updates: change your `image:` line to the new path. v1.0.1 has no code changes; it is the first image at the new path.
 
 ---
 
@@ -116,7 +125,7 @@ No changes to the application; the image is functionally identical to 0.1.18.
 
 ### Added
 
-- [Project wiki](https://github.com/smith8ca/Glint/wiki) with guides for setup, configuration, webhooks, deployment, private CAs, security, API reference, architecture, development, CI/CD, troubleshooting and FAQ; linked from the README
+- [Project wiki](https://github.com/Chuckworks-Engineering/Glint/wiki) with guides for setup, configuration, webhooks, deployment, private CAs, security, API reference, architecture, development, CI/CD, troubleshooting and FAQ; linked from the README
 
 ### Changed
 
@@ -310,15 +319,16 @@ Released as a series of automated patch versions (v0.1.2 through v0.1.6) via the
 
 ---
 
-[Unreleased]: https://github.com/smith8ca/Glint/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/smith8ca/Glint/compare/v0.1.23...v1.0.0
-[0.1.23]: https://github.com/smith8ca/Glint/compare/v0.1.22...v0.1.23
-[0.1.22]: https://github.com/smith8ca/Glint/compare/v0.1.21...v0.1.22
-[0.1.21]: https://github.com/smith8ca/Glint/compare/v0.1.20...v0.1.21
-[0.1.20]: https://github.com/smith8ca/Glint/compare/v0.1.19...v0.1.20
-[0.1.19]: https://github.com/smith8ca/Glint/compare/v0.1.18...v0.1.19
-[0.1.18]: https://github.com/smith8ca/Glint/compare/v0.1.17...v0.1.18
-[0.1.17]: https://github.com/smith8ca/Glint/compare/v0.1.16...v0.1.17
-[0.1.16]: https://github.com/smith8ca/Glint/compare/v0.1.15...v0.1.16
-[0.1.15]: https://github.com/smith8ca/Glint/releases/tag/v0.1.15
-[0.1.14]: https://github.com/smith8ca/Glint/releases/tag/v0.1.14
+[Unreleased]: https://github.com/Chuckworks-Engineering/Glint/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Chuckworks-Engineering/Glint/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/Chuckworks-Engineering/Glint/compare/v0.1.23...v1.0.0
+[0.1.23]: https://github.com/Chuckworks-Engineering/Glint/compare/v0.1.22...v0.1.23
+[0.1.22]: https://github.com/Chuckworks-Engineering/Glint/compare/v0.1.21...v0.1.22
+[0.1.21]: https://github.com/Chuckworks-Engineering/Glint/compare/v0.1.20...v0.1.21
+[0.1.20]: https://github.com/Chuckworks-Engineering/Glint/compare/v0.1.19...v0.1.20
+[0.1.19]: https://github.com/Chuckworks-Engineering/Glint/compare/v0.1.18...v0.1.19
+[0.1.18]: https://github.com/Chuckworks-Engineering/Glint/compare/v0.1.17...v0.1.18
+[0.1.17]: https://github.com/Chuckworks-Engineering/Glint/compare/v0.1.16...v0.1.17
+[0.1.16]: https://github.com/Chuckworks-Engineering/Glint/compare/v0.1.15...v0.1.16
+[0.1.15]: https://github.com/Chuckworks-Engineering/Glint/releases/tag/v0.1.15
+[0.1.14]: https://github.com/Chuckworks-Engineering/Glint/releases/tag/v0.1.14

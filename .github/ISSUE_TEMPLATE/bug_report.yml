@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. Please check [Troubleshooting](https://github.com/smith8ca/Glint/wiki/Troubleshooting) first.
-        **Security problems:** don't file them here. See [SECURITY.md](https://github.com/smith8ca/Glint/blob/main/SECURITY.md).
+        Thanks for reporting. Please check [Troubleshooting](https://github.com/Chuckworks-Engineering/Glint/wiki/Troubleshooting) first.
+        **Security problems:** don't file them here. See [SECURITY.md](https://github.com/Chuckworks-Engineering/Glint/blob/main/SECURITY.md).
   - type: textarea
     id: what-happened
     attributes:
