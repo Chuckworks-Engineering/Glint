@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check the [roadmap](https://github.com/smith8ca/Glint/blob/main/ROADMAP.md) first: the idea may already be planned.
+        Check the [roadmap](https://github.com/Chuckworks-Engineering/Glint/blob/main/ROADMAP.md) first: the idea may already be planned.
   - type: textarea
     id: problem
     attributes:

@@ -18,7 +18,7 @@ By taking part in this project you agree to follow its [code of conduct](CODE_OF
 ### Clone and install
 
 ```bash
-git clone https://github.com/smith8ca/Glint.git
+git clone https://github.com/Chuckworks-Engineering/Glint.git
 cd Glint
 
 # Install dependencies for the webhook receiver
@@ -114,7 +114,7 @@ Each run against a hosted provider such as Anthropic costs a few cents of API cr
 
 ## Reporting bugs and requesting features
 
-Please [open an issue](https://github.com/smith8ca/Glint/issues/new/choose) and pick the matching form:
+Please [open an issue](https://github.com/Chuckworks-Engineering/Glint/issues/new/choose) and pick the matching form:
 
 - **Bug reports**: steps to reproduce, expected behaviour, actual behaviour, and any relevant logs or error messages (with tokens and internal hostnames removed).
 - **Feature requests**: the problem you are trying to solve, your proposed solution, and any alternatives you considered.

@@ -1,7 +1,7 @@
 # Glint
 
-[![Release build](https://github.com/smith8ca/Glint/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/smith8ca/Glint/actions/workflows/release.yml)
-[![Latest release](https://img.shields.io/github/v/release/smith8ca/Glint?sort=semver)](https://github.com/smith8ca/Glint/releases/latest)
+[![Release build](https://github.com/Chuckworks-Engineering/Glint/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/Chuckworks-Engineering/Glint/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/Chuckworks-Engineering/Glint?sort=semver)](https://github.com/Chuckworks-Engineering/Glint/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node.js ≥22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -12,7 +12,7 @@
 
 A self-hosted GitLab webhook receiver that automatically posts AI-generated code review summaries on merge requests and generates release notes using Claude (Anthropic) or any OpenAI-compatible model, including local ones served by [Ollama](https://ollama.com/). Designed for self-hosted GitLab CE (free tier) — no paid GitLab features required.
 
-Full documentation — configuration, deployment, security, API reference and troubleshooting — is in the [project wiki](https://github.com/smith8ca/Glint/wiki).
+Full documentation — configuration, deployment, security, API reference and troubleshooting — is in the [project wiki](https://github.com/Chuckworks-Engineering/Glint/wiki).
 
 - [Example output](#example-output)
 - [How it works](#how-it-works)
@@ -177,7 +177,7 @@ glint/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/smith8ca/Glint.git
+git clone https://github.com/Chuckworks-Engineering/Glint.git
 cd Glint
 ```
 
@@ -408,7 +408,7 @@ Glint ships pipelines for both GitHub and self-hosted GitLab. They follow the sa
 | Workflow                        | Trigger                                 | Result                                                                                                              |
 | ------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `.github/workflows/ci.yml`      | Pull requests, manual runs              | Typecheck and compile, Vitest suite with coverage, e2e harness typecheck, Docker build (no push)                    |
-| `.github/workflows/release.yml` | Push to `dev`                           | Runs CI, then pushes `ghcr.io/smith8ca/glint:dev` (`linux/amd64` + `linux/arm64`)                                    |
+| `.github/workflows/release.yml` | Push to `dev`                           | Runs CI, then pushes `ghcr.io/chuckworks-engineering/glint:dev` (`linux/amd64` + `linux/arm64`)                                    |
 | `.github/workflows/release.yml` | Push to `main`                          | Runs CI, picks the next version (see [Versioning](#versioning)), pushes `:vX.Y.Z` and `:latest`, and creates a GitHub Release |
 
 No secrets are needed: the workflows use the built-in `GITHUB_TOKEN` to push to GitHub Container Registry and create releases. Enable **secret scanning** and **push protection** in the repository's security settings.

@@ -6,7 +6,7 @@ Glint follows Semantic Versioning, in a single release line. Only the latest rel
 
 | Version | Supported |
 |---|---|
-| Latest release (see [Releases](https://github.com/smith8ca/Glint/releases/latest)) | Yes |
+| Latest release (see [Releases](https://github.com/Chuckworks-Engineering/Glint/releases/latest)) | Yes |
 | Anything older | No. Please upgrade |
 
 ## Reporting a vulnerability
@@ -15,7 +15,7 @@ Glint follows Semantic Versioning, in a single release line. Only the latest rel
 
 Report them privately through GitHub's private vulnerability reporting:
 
-1. Go to the repository's [**Security** tab](https://github.com/smith8ca/Glint/security).
+1. Go to the repository's [**Security** tab](https://github.com/Chuckworks-Engineering/Glint/security).
 2. Click **Report a vulnerability**.
 3. Describe the problem, the affected version or commit, and how to reproduce it. A proof of concept helps, but please don't include real secrets, tokens or data from systems you don't own.
 
@@ -26,7 +26,7 @@ You should get an acknowledgement within 7 days. Once the report is confirmed, a
 In scope:
 
 - the webhook receiver in `webhook-receiver/` (authentication, payload validation, handling of GitLab and AI provider credentials);
-- the published container image `ghcr.io/smith8ca/glint`;
+- the published container image `ghcr.io/chuckworks-engineering/glint`;
 - the CI and release workflows in this repository.
 
 Out of scope:
@@ -37,4 +37,4 @@ Out of scope:
 
 ## Hardening guidance
 
-For how to deploy Glint safely (webhook authentication, token scope, TLS and what data is sent to the AI provider), see [Security considerations](README.md#security-considerations) in the README and the [Security](https://github.com/smith8ca/Glint/wiki/Security) page in the wiki.
+For how to deploy Glint safely (webhook authentication, token scope, TLS and what data is sent to the AI provider), see [Security considerations](README.md#security-considerations) in the README and the [Security](https://github.com/Chuckworks-Engineering/Glint/wiki/Security) page in the wiki.
