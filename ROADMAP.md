@@ -33,7 +33,7 @@ This roadmap outlines the planned direction for **Glint**. The project currently
 Foundational improvements to make the service reliable and straightforward to self-host in production.
 
 - [x] Structured logging with [pino](https://github.com/pinojs/pino): JSON output, configurable `LOG_LEVEL`, and per-event fields (project, MR, tag, duration)
-- Retry logic with exponential backoff for transient failures in AI provider and GitLab API calls ([#34](https://github.com/smith8ca/Glint/issues/34))
+- Retry logic with exponential backoff for transient failures in AI provider and GitLab API calls ([#34](https://github.com/Chuckworks-Engineering/Glint/issues/34))
 - Request queue with configurable concurrency limit to handle webhook bursts without dropping events
 
 ---
@@ -42,8 +42,8 @@ Foundational improvements to make the service reliable and straightforward to se
 
 Improvements to the quality and granularity of the AI review output.
 
-- Support for MR update events so that new commits pushed to an open MR trigger a fresh summary ([#35](https://github.com/smith8ca/Glint/issues/35))
-- Skip draft MRs, or MRs with chosen labels ([#36](https://github.com/smith8ca/Glint/issues/36))
+- Support for MR update events so that new commits pushed to an open MR trigger a fresh summary ([#35](https://github.com/Chuckworks-Engineering/Glint/issues/35))
+- Skip draft MRs, or MRs with chosen labels ([#36](https://github.com/Chuckworks-Engineering/Glint/issues/36))
 - Smarter diff filtering: automatically skip lock files (`package-lock.json`, `yarn.lock`, `Gemfile.lock`, etc.), minified assets, and generated code before sending to the model
 - Configurable prompt templates — allow per-project or per-file-type customisation of the review instructions sent to the model
 - Per-file inline MR comments in addition to the top-level summary note, so feedback is anchored to specific lines in the diff
@@ -68,7 +68,7 @@ Allow teams to swap out or extend the AI backend without changing application co
 - [x] **OpenAI-compatible** provider (`AI_PROVIDER=openai-compatible`): one client for OpenAI, Ollama, LM Studio, vLLM, OpenRouter and Gemini's OpenAI-compatible endpoint, configured with `OPENAI_BASE_URL`, `OPENAI_MODEL` and `OPENAI_API_KEY`
 - [x] **Ollama** for locally hosted open-source models and fully air-gapped deployments, through the OpenAI-compatible provider
 - [x] `MAX_DIFF_CHARS` to fit the diff to models with a small context window
-- **Azure OpenAI** provider: support deployments hosted on Azure OpenAI Service for teams with existing Azure agreements ([#37](https://github.com/smith8ca/Glint/issues/37))
+- **Azure OpenAI** provider: support deployments hosted on Azure OpenAI Service for teams with existing Azure agreements ([#37](https://github.com/Chuckworks-Engineering/Glint/issues/37))
 - Native **Google Gemini** provider, if the OpenAI-compatible endpoint proves insufficient
 - Per-project provider override: allow different GitLab projects to use different providers or models via configuration
 - Provider capability detection: gracefully handle providers that lack streaming or tool-use features

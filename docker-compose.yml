@@ -7,7 +7,7 @@ networks:
 services:
   glint:
     # Build locally, or replace with your published image, e.g.:
-    # image: ghcr.io/smith8ca/glint:latest
+    # image: ghcr.io/chuckworks-engineering/glint:latest
     build: ./webhook-receiver
     container_name: glint
     # Recommended: keep credentials in webhook-receiver/.env instead of inline
